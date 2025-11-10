@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Alfabetización en IA Generativa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2px;
+            flex: 1;
+        }
+
+        header {
+            background-color: #8B1538;
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .screen {
+            display: none;
+            background: white;
+            padding: 40px;
+            margin: 30px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .welcome-text {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            text-align: justify;
+            color: #555;
+        }
+
+        .info-text {
+            font-size: 0.8em;
+            margin-bottom: 10px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .info-text h2 {
+            color: #8B1538;
+            margin: 10px 0 5px 0;
+            font-size: 1.2em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: #8B1538;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background-color: #6B0F2C;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(139, 21, 56, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background-color: #666;
+        }
+
+        button.secondary:hover {
+            background-color: #555;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #8B1538;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background-color: #f9f9f9;
+            border: 2px solid #ddd;
+            padding: 15px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background-color: #f0f0f0;
+            border-color: #8B1538;
+        }
+
+        .option.selected {
+            background-color: #8B1538;
+            color: white;
+            border-color: #8B1538;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        .progress-bar {
+            background-color: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background-color: #8B1538;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .score {
+            font-size: 3em;
+            color: #8B1538;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .score-label {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .result-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 5px solid;
+        }
+
+        .result-item.correct {
+            background-color: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .result-item.incorrect {
+            background-color: #ffebee;
+            border-color: #f44336;
+        }
+
+        .result-question {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .result-answer {
+            margin: 5px 0;
+            padding-left: 15px;
+        }
+
+        .result-answer.user {
+            color: #666;
+        }
+
+        .result-answer.correct-answer {
+            color: #4CAF50;
+            font-weight: 500;
+        }
+
+        .results-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .score-section {
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .chart-section {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-canvas {
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: auto;
+        }
+
+        footer a {
+            color: #8B1538;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #6B0F2C;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .screen {
+                padding: 25px;
+            }
+
+            button {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+
+            .score {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>GLAT: Test de alfabetización en IA Generativa</h1>
+        <p class="subtitle">Evalúa tus conocimientos sobre Inteligencia Artificial Generativa</p>
+    </header>
+
+    <div class="container">
+        <!-- Pantalla de Bienvenida -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="welcome-text">
+                <p>Bienvenido al Test de Evaluación del Nivel de Alfabetización en IA Generativa (GLAT).</p>
+                <br>
+                <p>Este cuestionario validado consta de <strong>20 preguntas tipo test</strong> diseñadas para medir tu comprensión sobre la Inteligencia Artificial Generativa, los Modelos de Lenguaje de Gran Tamaño (LLMs) y sus aplicaciones prácticas.</p>
+                <br>
+                <p>Cada pregunta tiene <strong>4 opciones de respuesta</strong> y solo una es correcta. El test te ayudará a identificar tus fortalezas y áreas de mejora en este campo emergente y fundamental.</p>
+                <br>
+                <p>Al finalizar, recibirás tu puntuación y podrás revisar todas las respuestas correctas.</p>
+            </div>
+            <div class="button-group">
+                <button onclick="startTest()">Comenzar el test</button>
+                <button class="secondary" onclick="showInfo()">Más información</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Información -->
+        <div class="screen" id="infoScreen">
+            <div class="info-text">
+                <h2>¿Qué es el GLAT?</h2>
+                <p>El GLAT (GenAI Literacy Assessment Test) es un instrumento de 20 preguntas de opción múltiple, diseñado específicamente para medir tu nivel de alfabetización en Inteligencia Artificial Generativa (IAG).</p>
+                
+                <h2>¿Qué evalúa?</h2>
+                <p>El test cubre varios aspectos fundamentales:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Conceptos básicos de IA Generativa y LLMs</li>
+                    <li>Técnicas de prompting y uso práctico</li>
+                    <li>Limitaciones y desafíos técnicos</li>
+                    <li>Aplicaciones en contextos reales</li>
+                    <li>Consideraciones éticas y de privacidad</li>
+                </ul>
+
+                <h2>¿Para qué sirve?</h2>
+                <p>Su objetivo principal es evaluar tus competencias clave necesarias para interactuar eficazmente con herramientas de IAG. Esto incluye tu conocimiento fundamental, tu capacidad de aplicación, tu conciencia ética y tu habilidad para la evaluación crítica de los resultados generados por la IA.</p>
+                
+                <h2>¿Cómo se ha validado?</h2>
+                <p>El cuestionario fue desarrollado siguiendo procedimientos rigurosos de medición psicológica y educativa. Se confirmó su fiabilidad y validez (con un Alfa de Cronbach de 0.80) mediante la Teoría Clásica de Tests y la Teoría de Respuesta al Ítem, utilizando datos de estudiantes de educación superior. Además, demostró validez externa al predecir significativamente el rendimiento de los participantes en tareas asistidas por IA generativa.</p>
+                
+                <h2>¿A quién va dirigido?</h2>
+                <p>El GLAT está diseñado para evaluar la alfabetización en IAG, principalmente en el contexto de la educación superior. Su propósito es equipar tanto a estudiantes como a educadores con las habilidades necesarias para navegar en un futuro impulsado por la IA.</p>
+                
+                <h2>Advertencia</h2>
+                <p>El GLAT ha sido validado en inglés. En esta aplicación se ha incorporado una versión traducida al español, que no ha sido validada con una metodología adecuada. Puedes acceder al cuestionario original en la página de sus creadores o accediendo a la publicación que explica el método de validación del cuestionario:</p>
+                <p>- Acceso a GLAT: <a href="https://www.glat.ai/GLAT" target="_blank">https://www.glat.ai/GLAT</a></p>
+                <p>- Publicación: <a href="https://www.sciencedirect.com/science/article/pii/S2666920X25000761?via%3Dihub" target="_blank">Jin Y, Martinez-Maldonado R, Gašević D,Yan L. GLAT: The generative AI literacy assessment test. Computers and Education: Artificial Intelligence 9 (2025) 100436</a></p>
+                
+            </div>
+            <div class="button-group">
+                <button onclick="showWelcome()">Volver</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div class="screen" id="questionScreen">
+            <div class="progress-text" id="progressText">Pregunta 1 de 20</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Pregunta 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="options"></div>
+            </div>
+            
+            <div class="button-group">
+                <button id="nextButton" onclick="nextQuestion()" disabled>Siguiente</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div class="screen" id="resultsScreen">
+            <div class="results-header">
+                <h2>Resultados del Test</h2>
+                <div class="results-container">
+                    <div class="score-section">
+                        <div class="score" id="score"></div>
+                        <p class="score-text">Has completado el test de alfabetización en IA generativa</p>
+                    </div>
+                    <div class="chart-section">
+                        <canvas id="resultChart" class="chart-canvas" width="250" height="250"></canvas>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #4CAF50;"></div>
+                                <span id="correctPercentage">Aciertos</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #f44336;"></div>
+                                <span id="incorrectPercentage">Errores</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="detailedResults"></div>
+            
+            <div class="button-group">
+                <button onclick="showWelcome()">Inicio</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Aplicación creada por <a href="https://www.linkedin.com/in/emilio-monte-boquet" target="_blank">EMB</a></p>
+    </footer>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Cuál de las siguientes afirmaciones describe mejor la \"IA generativa\"?",
+                options: [
+                    "IA que crea contenido nuevo como texto, imágenes o música a partir del aprendizaje sobre datos existentes.",
+                    "Un sistema de IA diseñado para mejorar la velocidad y la precisión de la recuperación de datos en motores de búsqueda.",
+                    "Una forma de IA centrada en la traducción de idiomas en tiempo real.",
+                    "Tecnología de IA utilizada principalmente para gestionar y organizar grandes bases de datos."
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál de las siguientes afirmaciones describe mejor un LLM (Large Language Model o gran modelo de lenguaje)?",
+                options: [
+                    "Genera texto analizando y resumiendo grandes volúmenes de contenido web.",
+                    "Genera texto prediciendo la siguiente palabra en función del contexto de las palabras previas.",
+                    "Genera texto traduciendo un texto proporcionado a múltiples idiomas simultáneamente.",
+                    "Genera texto utilizando plantillas predefinidas y rellenando huecos."
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de las siguientes tareas puede realizar la IA generativa con un alto grado de precisión?",
+                options: [
+                    "Predecir tendencias del mercado bursátil.",
+                    "Tomar decisiones éticas en escenarios complejos.",
+                    "Diagnosticar enfermedades raras.",
+                    "Generar texto similar al humano a partir de indicaciones (prompts)."
+                ],
+                correct: 3
+            },
+            {
+                question: "En el contexto de IA generativa, ¿qué es el \"zero-shot learning\"?",
+                options: [
+                    "Entrenar un modelo sin ningún dato.",
+                    "La capacidad de un modelo de realizar una tarea sin entrenamiento específico previo.",
+                    "Es un método para reducir el tiempo de entrenamiento de un modelo a cero.",
+                    "Una técnica para generar datos sintéticos de entrenamiento."
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de los siguientes es un potencial desafío al generar texto mediante un desarrollo basado en prompts?",
+                options: [
+                    "El modelo solo puede generar respuestas binarias (sí/no).",
+                    "El modelo necesita gran cantidad de datos etiquetados para su entrenamiento.",
+                    "Redactar un prompt que capture con precisión el contexto y los matices deseados.",
+                    "El modelo requiere técnicas avanzadas de ingeniería de características."
+                ],
+                correct: 2
+            },
+            {
+                question: "¿A qué se refiere el término \"token\" en el contexto de los grandes modelos de lenguaje (LLM)?",
+                options: [
+                    "A una unidad de texto, como una palabra o subpalabra, que el modelo procesa individualmente.",
+                    "A una clave de seguridad única utilizada para autenticar usuarios.",
+                    "Es una medida de seguridad utilizada para autenticar las solicitudes de la API al modelo de lenguaje.",
+                    "Un token es una recompensa que se concede a los usuarios por aportar datos valiosos para entrenar el modelo de lenguaje."
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál de los siguientes NO es un requisito para considerer a una AI como una inteligencia artificial general (AGI)?",
+                options: [
+                    "La capacidad de aprender y adaptarse a nuevas tareas sin intervención humana.",
+                    "La capacidad de realizar tareas en distintos ámbitos con una competencia similar a la humana.",
+                    "La capacidad de predecir eventos futuros con precisión perfecta.",
+                    "La capacidad de entender y generar lenguaje natural."
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cómo mejora el RAG (Retrieval‑Augmented Generation) la calidad de las respuestas de un LLM?",
+                options: [
+                    "Mejorando su gramática y sintaxis.",
+                    "Proporcionándole datos en tiempo real y relevantes.",
+                    "Aumentando su velocidad de procesamiento.",
+                    "Permitiéndole comprender varios idiomas."
+                ],
+                correct: 1
+            },
+            {
+                question: "Al usar IA generativa para crear una campaña de marketing para un producto nuevo, ¿qué estrategia es menos probable que sea efectiva?",
+                options: [
+                    "Proporcionar al modelo información sobre el público objetivo de la campaña.",
+                    "Pedir a la IA que incluya los puntos de venta únicos y los beneficios.",
+                    "Indicar a la IA que utilice técnicas de lenguaje persuasivo.",
+                    "Facilitar a la IA una lista de productos competidores."
+                ],
+                correct: 3
+            },
+            {
+                question: "Después de implementar un chatbot de atención al cliente, observas que con frecuencia ofrece información desactualizada sobre las políticas de la empresa. ¿Cuál es la mejor forma de abordar este problema?",
+                options: [
+                    "Implementar un sistema de retroalimentación en el que los usuarios puedan señalar la información desactualizada para su revisión.",
+                    "Programar actualizaciones periódicas de los datos de entrenamiento del chatbot para incluir las políticas más recientes de la empresa.",
+                    "Configurar un sistema en el que las consultas complejas o relacionadas con las políticas se escalen a agentes humanos para ofrecer respuestas precisas.",
+                    "Realizar una auditoría exhaustiva de las métricas de rendimiento del chatbot para identificar áreas de mejora."
+                ],
+                correct: 1
+            },
+            {
+                question: "Supón que tienes un gran conjunto de correos electrónicos y quieres construir una aplicación que responda preguntas basadas en este conjunto. ¿Cuál de los siguientes escenarios ilustra mejor la ventaja de usar RAG frente a prompting?",
+                options: [
+                    "Necesitas generar piezas de escritura creativa basadas en el contenido del correo electrónico.",
+                    "Quieres asegurarte de que el modelo pueda responder a preguntas incluso si nunca ha visto antes preguntas similares.",
+                    "Necesitas responder a preguntas que requieren información específica de diferentes partes del conjunto de datos de correos electrónicos.",
+                    "Quieres reducir el tamaño del modelo de lenguaje para ahorrar recursos computacionales."
+                ],
+                correct: 2
+            },
+            {
+                question: "Como estudiante que utiliza un modelo de lenguaje grande (LLM) para recopilar información para realizar una tarea asignada, ¿cómo deberías abordar la información que este proporciona?",
+                options: [
+                    "Las respuestas del LLM son siempre más fiables que cualquier información que encuentres en internet, por lo que puedes usarlas sin necesidad de verificarlas.",
+                    "Las respuestas del LLM son, en general, más fiables que las fuentes de internet, pero aun así deberías verificar la información con otras fuentes confiables.",
+                    "Las respuestas del LLM no son necesariamente más fiables que las fuentes de internet, y deberías contrastar la información con otras referencias acreditadas.",
+                    "Las respuestas del LLM son menos fiables que las fuentes de internet porque se basan en información desactualizada."
+                ],
+                correct: 2
+            },
+            {
+                question: "\"Es poco probable que un modelo de lenguaje grande (LLM) proporcione un resumen preciso de las tendencias más recientes del mercado financiero en tiempo real\". ¿Esta afirmación es verdadera o falsa?",
+                options: [
+                    "Verdadero, porque los datos del LLM pueden estar desactualizados debido a su límite de conocimiento (\"knowledge cutoff\").",
+                    "Verdadero, porque el LLM no es bueno manejando números y datos estructurados.",
+                    "Falso, porque el LLM actualiza con frecuencia su base de conocimiento.",
+                    "Falso, porque el LLM es capaz de sintetizar automáticamente los datos más recientes del mercado.."
+                ],
+                correct: 0
+            },
+            {
+                question: "Una herramienta de IA generativa ha proporcionado un resumen de un artículo de investigación. El resumen indica: \"El estudio concluyó que un mayor tiempo frente a pantallas se correlaciona directamente con una menor capacidad de atención en niños de entre 8 y 12 años.\" ¿Cuál debería ser tu siguiente paso?",
+                options: [
+                    "Aceptar el resumen como correcto porque las herramientas de IA suelen ser fiables.",
+                    "Pedir a la IA que aporte más detalles sobre la metodología y los resultados del estudio.",
+                    "Contrastar el resumen con el artículo de investigación original.",
+                    "Utilizar otra herramienta de IA para generar un resumen de comparación y evaluar la consistencia entre ambos resúmenes."
+                ],
+                correct: 2
+            },
+            {
+                question: "Al revisar un vídeo de una figura pública conocida haciendo declaraciones controvertidas, ¿qué característica confirma que el vídeo no fue generado por IA?",
+                options: [
+                    "La voz de la figura pública suena como la suya propia.",
+                    "El vídeo tiene un aspecto profesional y pulido.",
+                    "El vídeo es de alta calidad y presenta transiciones fluidas.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "Cuando se utiliza un sistema de IA generativa para filtrar solicitudes de empleo, ¿qué problema podría surgir en relación con la calidad y la equidad de las decisiones de contratación?",
+                options: [
+                    "El sistema de IA podría pasar por alto los logros únicos y las actividades extracurriculares de los candidatos.",
+                    "El sistema de IA podría interpretar incorrectamente pequeñas diferencias de formato en los currículos.",
+                    "El sistema de IA podría no gestionar eficazmente las solicitudes presentadas en distintos idiomas.",
+                    "El sistema de IA podría reforzar los sesgos existentes presentes en los datos históricos de contratación."
+                ],
+                correct: 3
+            },
+            {
+                question: "En una empresa emergente del sector sanitario, un modelo de IA preciso recomienda tratamientos, pero los médicos no confían en él porque no pueden entender cómo el modelo llegó a sus conclusiones. ¿Qué problema fundamental ilustra este escenario?",
+                options: [
+                    "El modelo de IA usa datos de entrenamiento obsoletos.",
+                    "El conjunto de entrenamiento carece de diversidad suficiente.",
+                    "Las guías de tratamiento introducidas son incorrectas.",
+                    "El modelo de IA actúa como una \"caja negra\" (black box)."
+                ],
+                correct: 3
+            },
+            {
+                question: "Un periodista quiere utilizar una imagen generada por IA en un artículo. ¿Qué implicaciones de derechos de autor debe considerar?",
+                options: [
+                    "El periodista debe comprobar la política de licencias de la herramienta de IA que utilizó.",
+                    "La imagen generada por IA es automáticamente libre de uso, sin restricciones.",
+                    "El periodista debe pagar una tarifa estándar de licencia para poder usar la imagen generada por IA.",
+                    "La imagen no puede utilizarse en ningún contexto comercial porque ha sido generada por IA."
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Deberíamos imponer restricciones a los resultados generados por las tecnologías de IA generativa?",
+                options: [
+                    "Sí, para reducir los recursos computacionales necesarios para operar estas tecnologías.",
+                    "Sí, para evitar la difusión de contenido dañino o engañoso.",
+                    "No, porque limitaría la innovación tecnológica y la creatividad.",
+                    "No, porque los usuarios deberían tener la libertad de acceder a todo el contenido generado."
+                ],
+                correct: 1
+            },
+            {
+                question: "Enviar información personal a herramientas de IA generativa basadas en la nube presenta pocas preocupaciones de privacidad.",
+                options: [
+                    "Verdadero, ya que esta información se cifra mediante sofisticados algoritmos durante el proceso de transmisión.",
+                    "Verdadero, ya que las herramientas de IA generativa son sistemas de tipo caja negra y no pueden mostrar información personal aunque se haya utilizado para el entrenamiento del modelo.",
+                    "Falso, ya que las herramientas de IA generativa se entrenan con datos no cifrados y pueden revelar información privada debido a su naturaleza probabilística.",
+                    "Falso, ya que los avances en la computación cuántica pueden descifrar fácilmente los datos cifrados."
+                ],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+
+        function showWelcome() {
+            hideAllScreens();
+            document.getElementById('welcomeScreen').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function showInfo() {
+            hideAllScreens();
+            document.getElementById('infoScreen').classList.add('active');
+        }
+
+        function startTest() {
+            hideAllScreens();
+            currentQuestion = 0;
+            userAnswers = [];
+            document.getElementById('questionScreen').classList.add('active');
+            displayQuestion();
+        }
+
+        function hideAllScreens() {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            
+            document.getElementById('progressText').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            document.getElementById('progressFill').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            document.getElementById('questionNumber').textContent = `Pregunta ${currentQuestion + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.onclick = () => selectOption(index);
+                
+                const optionLabel = ['A', 'B', 'C', 'D'][index];
+                optionDiv.innerHTML = `
+                    <input type="radio" name="answer" id="option${index}" value="${index}">
+                    <label for="option${index}" style="cursor: pointer; flex: 1;">${optionLabel}. ${option}</label>
+                `;
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('nextButton').disabled = true;
+        }
+
+        function selectOption(index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            document.getElementById(`option${index}`).checked = true;
+            document.getElementById('nextButton').disabled = false;
+        }
+
+        function nextQuestion() {
+            const selectedOption = document.querySelector('input[name="answer"]:checked');
+            
+            if (selectedOption) {
+                userAnswers.push(parseInt(selectedOption.value));
+                
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        function showResults() {
+            hideAllScreens();
+            
+            let correctCount = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctCount++;
+                }
+            });
+            
+            document.getElementById('score').textContent = `${correctCount}/20`;
+            
+            // Dibujar el gráfico
+            drawChart(correctCount, questions.length);
+           
+            const detailedResults = document.getElementById('detailedResults');
+            detailedResults.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const isCorrect = userAnswers[index] === question.correct;
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `result-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                const optionLabels = ['A', 'B', 'C', 'D'];
+                
+                resultDiv.innerHTML = `
+                    <div class="result-question">
+                        <strong>Pregunta ${index + 1}:</strong> ${question.question}
+                    </div>
+                    <div class="result-answer user">
+                        Tu respuesta: <strong>${optionLabels[userAnswers[index]]}. ${question.options[userAnswers[index]]}</strong>
+                    </div>
+                    ${!isCorrect ? `
+                        <div class="result-answer correct-answer">
+                            Respuesta correcta: <strong>${optionLabels[question.correct]}. ${question.options[question.correct]}</strong>
+                        </div>
+                    ` : '<div class="result-answer correct-answer">✓ ¡Respuesta correcta!</div>'}
+                `;
+                
+                detailedResults.appendChild(resultDiv);
+            });
+            
+            document.getElementById('resultsScreen').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function drawChart(correctCount, totalQuestions) {
+            const canvas = document.getElementById('resultChart');
+            const ctx = canvas.getContext('2d');
+    
+            // Limpiar el canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+            // Calcular porcentajes
+            const correctPercentage = (correctCount / totalQuestions) * 100;
+            const incorrectPercentage = 100 - correctPercentage;
+    
+            // Configuración del gráfico
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 90;
+    
+            // Convertir porcentajes a radianes
+            const correctAngle = (correctPercentage / 100) * 2 * Math.PI;
+            const incorrectAngle = (incorrectPercentage / 100) * 2 * Math.PI;
+    
+            // Dibujar sector de aciertos (verde)
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, -Math.PI/2, -Math.PI/2 + correctAngle);
+            ctx.lineTo(centerX, centerY);
+            ctx.fillStyle = '#4CAF50';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+    
+            // Dibujar sector de errores (rojo)
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, -Math.PI/2 + correctAngle, -Math.PI/2 + correctAngle + incorrectAngle);
+            ctx.lineTo(centerX, centerY);
+            ctx.fillStyle = '#f44336';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+    
+            // Dibujar porcentajes en el centro del gráfico
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+    
+            // Mostrar porcentaje de aciertos si hay espacio suficiente
+            if (correctPercentage > 10) {
+                const textAngle = -Math.PI/2 + correctAngle/2;
+                const textX = centerX + Math.cos(textAngle) * (radius/2);
+                const textY = centerY + Math.sin(textAngle) * (radius/2);
+                ctx.fillStyle = '#fff';
+                ctx.fillText(`${correctPercentage.toFixed(0)}%`, textX, textY);
+            }
+    
+            // Mostrar porcentaje de errores si hay espacio suficiente
+            if (incorrectPercentage > 10) {
+                const textAngle = -Math.PI/2 + correctAngle + incorrectAngle/2;
+                const textX = centerX + Math.cos(textAngle) * (radius/2);
+                const textY = centerY + Math.sin(textAngle) * (radius/2);
+                ctx.fillStyle = '#fff';
+                ctx.fillText(`${incorrectPercentage.toFixed(0)}%`, textX, textY);
+            }
+    
+            // Actualizar leyenda con porcentajes
+            document.getElementById('correctPercentage').textContent = `Aciertos (${correctPercentage.toFixed(0)}%)`;
+            document.getElementById('incorrectPercentage').textContent = `Errores (${incorrectPercentage.toFixed(0)}%)`;
+        }
+    </script>
+</body>
+</html>
